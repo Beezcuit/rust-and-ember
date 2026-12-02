@@ -1,0 +1,3 @@
+harita: ice
+"4410:saw:1", "6685:lava:1:300", "8660:crack:1:300", "10633:lava:1:300", "11540:crack:1:300", "12700:saw:5:patrol", "14735:lava:1:300", "17661:saw:4"
+okunaklı: 4410 Kaya, 6685 Gölet A, 8660 Çatlak buz, 10633 Gölet A, 11540 Çatlak buz, 12700 Buz topu, 14735 Gölet A, 17661 Tümsek

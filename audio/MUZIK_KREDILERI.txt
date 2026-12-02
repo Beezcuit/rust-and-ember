@@ -1,0 +1,20 @@
+MÜZİK KAYNAKLARI (Pixabay, Pixabay İçerik Lisansı - indirilme tarihi: 21 Ekim 2026)
+Not: Kullanıcının bildirdiğine göre parçalar yapay zekâyla üretilmiş. Lisans metnini ve parça sayfasındaki notları ekran görüntüsüyle sakla.
+
+game.ogg    <- nickpanek - "We Are Being Changed (Intense Cyberpunk Darksynth)"
+               https://pixabay.com/music/upbeat-we-are-being-changed-intense-cyberpunk-darksynth-435027/
+               (ilk 20 sn atlandı, giriş 2 sn yumuşatıldı, ses seviyesi dengelendi)
+game_2.ogg  <- ribhavagrawal - "Dark Electronic Rock (No Copyright Music)"
+               https://pixabay.com/music/rock-dark-electronic-rock-no-copyright-music-345264/
+               (yavaş giriş olan ilk 40 sn atlandı, ses seviyesi dengelendi)
+garage.ogg  <- nickpanek - "Drones Over NJ (Doom Metal Synthwave Fusion)"
+               https://pixabay.com/music/metal-drones-over-nj-doom-metal-synthwave-fusion-274221/
+               (30-150 sn arası kesilip kesintisiz döngü yapıldı)
+rage.ogg    <- nickpanek - "We Are Being Changed (Intense Cyberpunk Darksynth)" (game.ogg ile aynı parça)
+               https://pixabay.com/music/upbeat-we-are-being-changed-intense-cyberpunk-darksynth-435027/
+               (163-200 sn arasındaki en yüklü bölüm kesilip döngü yapıldı)
+
+YAYIN ÖNCESİ KONTROL
+ - Her parça sayfasında Content ID uyarısı var mı bak. Fragmanda uyarılı parçaları kullanma.
+ - Pixabay İçerik Lisansı'nın tam metnini oku (özet bağlayıcı değil).
+ - Müzik dosyalarını oyundan ayrı, bağımsız bir paket olarak dağıtma.

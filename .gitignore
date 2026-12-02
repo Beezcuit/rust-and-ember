@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Yedekler, geçici ve kullanılmayan dosyalar
+yedek/
+_kullanilmayan/
+*.bak
+*.tmp

@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://c76fhpbj0scvl"]
+
+[ext_resource type="Script" uid="uid://bi1oeu531sv0i" path="res://bike_builder.gd" id="1_4td0b"]
+[ext_resource type="Script" uid="uid://c6ummwuuas8d7" path="res://motorcycle.gd" id="1_myinc"]
+[ext_resource type="Script" uid="uid://dntwtbq8bo8vg" path="res://follow_camera.gd" id="2_f5gm3"]
+[ext_resource type="Script" uid="uid://823fb4okjudm" path="res://fuel_system.gd" id="3_ow0o1"]
+[ext_resource type="Script" uid="uid://dj7em87gxm1sj" path="res://wheel_visual.gd" id="4_sllpw"]
+[ext_resource type="Script" uid="uid://b26prn6vva67e" path="res://bike_body_visual.gd" id="4_yjgbq"]
+[ext_resource type="Script" uid="uid://dn5lskp2s4bro" path="res://flip_tracker.gd" id="5_bfihd"]
+[ext_resource type="Script" uid="uid://uecftivxdjxo" path="res://bike_effects.gd" id="6_o7ija"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ow0o1"]
+size = Vector2(100, 24)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_yjgbq"]
+radius = 24.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ow0o1"]
+radius = 24.0
+
+[node name="Bike" type="Node2D" unique_id=616973201]
+script = ExtResource("1_4td0b")
+bike_id = &"war_rig"
+
+[node name="Chassis" type="RigidBody2D" parent="." unique_id=667448308]
+script = ExtResource("1_myinc")
+engine_torque = 100000.0
+four_wheel_drive = true
+reaction_ratio = 0.1
+brake_torque = 80000.0
+brake_stiffness = 5000.0
+wheel_friction = 2.0
+air_torque = 80000.0
+air_damping = 8000.0
+max_air_spin = 32.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chassis" unique_id=1884708260]
+shape = SubResource("RectangleShape2D_ow0o1")
+
+[node name="Camera2D" type="Camera2D" parent="Chassis" unique_id=598118707 node_paths=PackedStringArray("target")]
+script = ExtResource("2_f5gm3")
+target = NodePath("..")
+
+[node name="FuelSystem" type="Node" parent="Chassis" unique_id=1390874297]
+script = ExtResource("3_ow0o1")
+
+[node name="Visual" type="Node2D" parent="Chassis" unique_id=2058990258]
+script = ExtResource("4_yjgbq")
+model = 2
+
+[node name="FlipTracker" type="Node" parent="Chassis" unique_id=49453325]
+script = ExtResource("5_bfihd")
+
+[node name="BikeEffects" type="Node2D" parent="Chassis" unique_id=1419718962]
+script = ExtResource("6_o7ija")
+
+[node name="RearWheel" type="RigidBody2D" parent="." unique_id=448970174]
+position = Vector2(-45, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RearWheel" unique_id=420786618]
+shape = SubResource("CircleShape2D_yjgbq")
+
+[node name="Visual" type="Node2D" parent="RearWheel" unique_id=2023414876]
+script = ExtResource("4_sllpw")
+
+[node name="FrontWheel" type="RigidBody2D" parent="." unique_id=776396396]
+position = Vector2(45, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FrontWheel" unique_id=288757685]
+shape = SubResource("CircleShape2D_ow0o1")
+
+[node name="Visual" type="Node2D" parent="FrontWheel" unique_id=1981164453]
+script = ExtResource("4_sllpw")
+
+[node name="RearJoint" type="PinJoint2D" parent="." unique_id=1454068696]
+position = Vector2(-45, 20)
+
+[node name="FrontJoint" type="PinJoint2D" parent="." unique_id=1984813030]
+position = Vector2(45, 20)

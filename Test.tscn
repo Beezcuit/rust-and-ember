@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://bvo7i6lfcorm"]
+
+[ext_resource type="PackedScene" uid="uid://c76fhpbj0scvl" path="res://bike.tscn" id="1_njov2"]
+[ext_resource type="Script" uid="uid://b8sis4vi0b7iw" path="res://terrain.gd" id="3_2au82"]
+[ext_resource type="Script" uid="uid://b1b8wjyxeuwrl" path="res://hud.gd" id="3_8tn2x"]
+[ext_resource type="Script" uid="uid://dpvj1jbb4m62x" path="res://game_stats.gd" id="5_aq4fw"]
+[ext_resource type="Script" uid="uid://cvkx7v6vqfwgd" path="res://collectible_spawner.gd" id="6_ivycn"]
+[ext_resource type="Script" uid="uid://k8k2kle5sg6n" path="res://game_over_screen.gd" id="6_q1uvj"]
+[ext_resource type="Script" uid="uid://ur2pliprxhtn" path="res://background.gd" id="7_q1uvj"]
+[ext_resource type="Script" uid="uid://scykfgmokqog" path="res://terrain_decor.gd" id="8_qs82m"]
+
+[node name="Test" type="Node2D" unique_id=616973201]
+
+[node name="Bike" parent="." unique_id=439401704 instance=ExtResource("1_njov2")]
+position = Vector2(250, -120)
+bike_id = &"cross"
+
+[node name="RearJoint" parent="Bike" index="3" unique_id=1454068696]
+visible = false
+
+[node name="Terrain" type="StaticBody2D" parent="." unique_id=21548724]
+script = ExtResource("3_2au82")
+min_amplitude = 10.0
+max_amplitude = 125.0
+uphill_slope = 0.3
+pads_enabled = false
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=567067457]
+script = ExtResource("3_8tn2x")
+
+[node name="Root" type="Control" parent="HUD" unique_id=328364021]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FuelBar" type="ProgressBar" parent="HUD/Root" unique_id=581697211]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 50.0
+
+[node name="DistanceLabel" type="Label" parent="HUD/Root" unique_id=507368441]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 60.0
+offset_bottom = 83.0
+
+[node name="CoinLabel" type="Label" parent="HUD/Root" unique_id=780695976]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 90.0
+offset_right = 60.0
+offset_bottom = 113.0
+
+[node name="ScoreLabel" type="Label" parent="HUD/Root" unique_id=1491819015]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 120.0
+offset_right = 60.0
+offset_bottom = 143.0
+
+[node name="FlipLabel" type="Label" parent="HUD/Root" unique_id=261850527]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 200.0
+offset_right = 440.0
+offset_bottom = 223.0
+theme_override_font_sizes/font_size = 36
+
+[node name="GameStats" type="Node" parent="." unique_id=25556737]
+script = ExtResource("5_aq4fw")
+
+[node name="CollectibleSpawner" type="Node" parent="." unique_id=328083703]
+script = ExtResource("6_ivycn")
+
+[node name="GameOverScreen" type="CanvasLayer" parent="." unique_id=1885224956]
+script = ExtResource("6_q1uvj")
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=1564471396]
+script = ExtResource("7_q1uvj")
+
+[node name="TerrainDecor" type="Node" parent="." unique_id=550866977]
+script = ExtResource("8_qs82m")
+
+[editable path="Bike"]
