@@ -53,6 +53,34 @@ extends StaticBody2D
 ## Engel platformları iniş bölgesinden bu kadar uzak tutulur
 @export var downhill_pad_margin: float = 250.0
 
+@export_group("Zıplama rampaları")
+## Açıkken parkura havada takla atmaya uygun rampalar eklenir: dik bir kalkış rampası, ardından uzun ve yumuşak bir iniş yamacı
+@export var jumps_enabled: bool = true
+## İlk rampanın konumu (bu mesafeye kadar rampa yok)
+@export var jump_first_x: float = 3200.0
+## Rampalar arası boşluk aralığı (rampanın bitişinden sonrakinin başlangıcına)
+@export var jump_gap: Vector2 = Vector2(1500.0, 2700.0)
+## Rampa yüksekliği aralığı (piksel). Büyüdükçe daha uzun havada kalınır
+@export var jump_height: Vector2 = Vector2(170.0, 260.0)
+## Rampanın yüksekliğine göre uzunluğu (kalkış açısını belirler: 1.9 ≈ 43 derece, tam takla için uzun havada kalış)
+@export var jump_ramp_ratio: float = 1.1
+## İniş yamacı uzunluğu aralığı (piksel)
+@export var jump_land_length: Vector2 = Vector2(850.0, 1150.0)
+## Rampa bölgesi platformlardan bu kadar uzak tutulur (ek güvenlik payı)
+@export var jump_clear_margin: float = 80.0
+## Rampadan önceki düz hız yolu uzunluğu: bu aralıkta tepeler düzleşir, motor gaz verip hızlanır
+@export var jump_runway: float = 1200.0
+## Düzleşen bölgeye giriş/çıkış geçiş uzunluğu
+@export var jump_flat_fade: float = 300.0
+## Mümkünse her inişin hemen ardına rampa konur (inişte kazanılan hızla fırlatır); iniş bitişinden rampaya mesafe
+@export var jump_after_descent: float = 320.0
+## Parkurun sonundan bu kadar önce rampa konmaz
+@export var jump_end_margin: float = 900.0
+## Hız yolunun en az uzunluğu (haritaya göre MapData belirler)
+@export var jump_min_runway: float = 350.0
+## İniş yamacının en az uzunluğu (haritaya göre MapData belirler)
+@export var jump_min_land: float = 450.0
+
 @export_group("Fizik")
 @export var ground_friction: float = 2.0
 @export var ground_bounce: float = 0.0
@@ -70,6 +98,10 @@ extends StaticBody2D
 var pads: Array[Vector3] = []
 ## İniş bölgeleri: x = başlangıç, y = bitiş
 var descents: Array[Vector2] = []
+## Zıplama rampaları: x = başlangıç, y = yükseklik, z = iniş yamacı uzunluğu
+var jumps: Array[Vector3] = []
+## Tepelerin düzleştirildiği bölgeler (rampa + hız yolu + iniş yamacı): x = başlangıç, y = bitiş
+var _jump_flat: Array[Vector2] = []
 
 const ELEV_STEP: float = 10.0
 var _elev: PackedFloat32Array = PackedFloat32Array()
@@ -105,6 +137,8 @@ func get_height_at(x: float) -> float:
 		elif x > pad.y:
 			w = 1.0 - smoothstep(pad.y, pad.y + pad_ramp, x)
 		h = lerpf(h, pad.z, w)
+	# Zıplama rampaları
+	h -= _jump_offset(x)
 	# Bitiş alanı: parkurun sonu düz zeminde biter
 	if _finish_ready:
 		var fs: float = track_length - finish_flat_length
@@ -164,7 +198,7 @@ func _base_height(x: float) -> float:
 	var t: float = clampf(x / difficulty_distance, 0.0, 1.0)
 	var amplitude: float = lerpf(min_amplitude, max_amplitude, t)
 	var blend: float = smoothstep(flat_start_length, flat_start_length + 600.0, x)
-	var hills: float = _noise.get_noise_1d(x) * amplitude * blend
+	var hills: float = _noise.get_noise_1d(x) * amplitude * blend * (1.0 - _flat_weight(x))
 	var slope: float = _elevation_at(x)
 	return -(hills + slope)  # Godot'da yukarı = negatif y
 
@@ -181,6 +215,7 @@ func generate() -> void:
 	_finish_y = _base_height(track_length - finish_flat_length)
 	_finish_ready = true
 	_build_pads()
+	_build_jumps()
 
 	_surface_points.clear()
 	var x: float = 0.0
@@ -227,6 +262,82 @@ func _build_pads() -> void:
 		x += pad_width + pad_ramp * 2.0 + rng.randf_range(gap_min, gap_max)
 
 
+## Rampa yüksekliği (piksel, yukarı = pozitif). Kalkış: üstel eğri (sonda dik), ardından yumuşak iniş yamacı
+func _jump_offset(x: float) -> float:
+	for j: Vector3 in jumps:
+		var ramp_len: float = j.y * jump_ramp_ratio
+		if x < j.x or x > j.x + ramp_len + j.z:
+			continue
+		if x <= j.x + ramp_len:
+			return j.y * pow((x - j.x) / ramp_len, 1.8)
+		var u: float = (x - (j.x + ramp_len)) / j.z
+		return j.y * pow(1.0 - u, 1.6)
+	return 0.0
+
+
+## 0..1: rampa bölgelerinde tepelerin ne kadar düzleştiği
+func _flat_weight(x: float) -> float:
+	var w: float = 0.0
+	for z: Vector2 in _jump_flat:
+		if x < z.x - jump_flat_fade or x > z.y + jump_flat_fade:
+			continue
+		var v: float = smoothstep(z.x - jump_flat_fade, z.x, x) * (1.0 - smoothstep(z.y, z.y + jump_flat_fade, x))
+		w = maxf(w, v)
+	return w
+
+
+## Rampaları tohuma göre üretir. Platformların, inişlerin ve bitişin arasında kalan boş aralıkları bulur,
+## her aralığa (sığdığı kadar) düz hız yolu + dik rampa + iniş yamacı koyar.
+func _build_jumps() -> void:
+	jumps.clear()
+	_jump_flat.clear()
+	if not jumps_enabled:
+		return
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value + 313
+	var limit: float = track_length - finish_flat_length - finish_ramp - jump_end_margin
+	# Rampa konamayan bölgeler: platformlar (geçiş rampalarıyla) ve inişler
+	var blocked: Array[Vector2] = []
+	for p: Vector3 in pads:
+		blocked.append(Vector2(p.x - pad_ramp - jump_clear_margin, p.y + pad_ramp + jump_clear_margin))
+	for d: Vector2 in descents:
+		blocked.append(Vector2(d.x - 150.0, d.y + 100.0))
+	blocked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var cursor: float = jump_first_x
+	for blk: Vector2 in blocked:
+		if blk.x > cursor:
+			_fill_jump_window(cursor, minf(blk.x, limit), rng)
+		cursor = maxf(cursor, blk.y)
+	if limit > cursor:
+		_fill_jump_window(cursor, limit, rng)
+	jumps.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
+
+
+## [a, b] boş aralığına sığdığı kadar rampa koyar. Hız yolu ve iniş yamacı en az jump_min_runway / jump_min_land olur.
+## Dar aralıkta rampa alçalır (iniş yamacı dik kalmasın diye).
+func _fill_jump_window(a: float, b: float, rng: RandomNumberGenerator) -> void:
+	var pos: float = a
+	while pos < b:
+		var height: float = rng.randf_range(jump_height.x, jump_height.y)
+		var land_pref: float = rng.randf_range(jump_land_length.x, jump_land_length.y)
+		var ramp_len: float = height * jump_ramp_ratio
+		var room: float = b - pos
+		if room < jump_min_runway + ramp_len + jump_min_land:
+			height = 140.0
+			ramp_len = height * jump_ramp_ratio
+			if room < jump_min_runway + ramp_len + jump_min_land:
+				return
+		var runway: float = minf(jump_runway, room - ramp_len - jump_min_land)
+		var x0: float = pos + runway
+		var land: float = minf(land_pref, b - x0 - ramp_len)
+		height = minf(height, maxf(140.0, land / 2.4))
+		ramp_len = height * jump_ramp_ratio
+		land = minf(land_pref, b - x0 - ramp_len)
+		jumps.append(Vector3(x0, height, land))
+		_jump_flat.append(Vector2(pos, x0 + ramp_len + land))
+		pos = x0 + ramp_len + land + rng.randf_range(jump_gap.x, jump_gap.y)
+
+
 func _apply_map(map: MapData) -> void:
 	seed_value = map.seed_value
 	ground_friction = map.ground_friction
@@ -238,6 +349,8 @@ func _apply_map(map: MapData) -> void:
 	pads_enabled = map.flat_pads
 	downhill_enabled = map.downhill_enabled
 	downhill_slope = map.downhill_slope
+	jump_min_runway = map.jump_min_runway
+	jump_min_land = map.jump_min_land
 
 
 # ---------------------------------------------------------------- Kurulum

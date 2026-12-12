@@ -95,3 +95,7 @@ extends Resource
 @export var particle_count: int = 70
 ## Yatay rüzgâr (piksel/sn, negatif = sola)
 @export var wind: float = -30.0
+
+## Zıplama rampaları: hız yolu ve iniş yamacının en az uzunluğu. Küçülürse dar aralıklara da rampa sığar (daha çok rampa).
+@export var jump_min_runway: float = 350.0
+@export var jump_min_land: float = 450.0

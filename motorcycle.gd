@@ -39,7 +39,14 @@ signal hit_taken(fuel_lost: float)
 @export_group("Havada Denge")
 @export var air_torque: float = 22000.0
 @export var air_damping: float = 4000.0
-@export var max_air_spin: float = 6.0            ## rad/s
+@export var max_air_spin: float = 7.5            ## rad/s
+## Havada yatış gücü çarpanı (A/D ve dokunmatik ◀ ▶); geriye yatış biraz daha güçlü
+## Geri vites: fren tuşu, arka tekerlek bu hızın (rad/s) altına inince geri sürer
+const REVERSE_START_SPEED: float = 2.0
+const REVERSE_MAX_SPEED: float = 14.0
+const REVERSE_TORQUE_RATIO: float = 0.6
+const AIR_LEAN_BOOST: float = 1.6
+const AIR_LEAN_BACK_EXTRA: float = 1.25
 
 @export_group("Nos")
 @export var boost_torque_mult: float = 1.8
@@ -70,6 +77,9 @@ var is_front_grounded: bool = false
 var is_airborne: bool = false
 var is_chassis_touching: bool = false
 var is_boosting: bool = false
+## Bitiş çizgisi geçilince true olur: motor gazı keser ve kısa mesafede durur.
+var finish_braking: bool = false
+const FINISH_STOP_DAMP: float = 3.5
 var boost_time_left: float = 0.0
 var boost_duration: float = 1.0
 var rage: RageSystem
@@ -106,6 +116,16 @@ func _physics_process(delta: float) -> void:
 	var gas: float = Input.get_action_strength(ACTION_GAS)
 	var brake: float = Input.get_action_strength(ACTION_BRAKE)
 	var lean: float = Input.get_action_strength(ACTION_LEAN_RIGHT) - Input.get_action_strength(ACTION_LEAN_LEFT)
+	if finish_braking:
+		gas = 0.0
+		brake = 1.0
+		lean = 0.0
+		var k: float = exp(-FINISH_STOP_DAMP * delta)
+		linear_velocity.x *= k
+		rear_wheel.linear_velocity.x *= k
+		front_wheel.linear_velocity.x *= k
+		rear_wheel.angular_velocity *= k
+		front_wheel.angular_velocity *= k
 
 	_update_boost(delta)
 	_update_hit_state(delta)
@@ -227,6 +247,13 @@ func _apply_brake(brake: float) -> void:
 	if brake <= 0.0:
 		return
 
+	# Neredeyse durmuşken fren tuşu (S / ↓) motoru geri sürer
+	if rear_wheel.angular_velocity < REVERSE_START_SPEED and not finish_braking:
+		if not fuel_system.is_empty or is_raging:
+			if rear_wheel.angular_velocity > -REVERSE_MAX_SPEED:
+				rear_wheel.apply_torque(-engine_torque * REVERSE_TORQUE_RATIO * brake)
+		return
+
 	_brake_wheel(rear_wheel, brake)
 	_brake_wheel(front_wheel, brake)
 
@@ -250,7 +277,8 @@ func _apply_air_control(lean: float) -> void:
 	if is_zero_approx(lean):
 		apply_torque(-angular_velocity * air_damping)
 	else:
-		apply_torque(lean * air_torque)
+		var boost: float = AIR_LEAN_BOOST * (AIR_LEAN_BACK_EXTRA if lean < 0.0 else 1.0)
+		apply_torque(lean * air_torque * boost)
 
 	angular_velocity = clampf(angular_velocity, -max_air_spin, max_air_spin)
 

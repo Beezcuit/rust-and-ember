@@ -73,6 +73,8 @@ var _engine_idle_time: float = 0.0
 var _prev_gas: float = 0.0
 var _pop_cooldown: float = 0.0
 var _engine_main_sound: StringName = ENGINE_MAIN
+## Motora özgü ana ses kazancı (dB); kısık kalan motor sesleri için
+var _engine_main_gain_db: float = 0.0
 
 
 func _ready() -> void:
@@ -260,8 +262,9 @@ func attach_engine() -> void:
 
 
 ## Ana motor katmanının (engine_loop yerine) motora özgü sesini seçer. Dosya yoksa engine_loop kullanılır.
-func set_engine_sound(sound: StringName) -> void:
+func set_engine_sound(sound: StringName, gain_db: float = 0.0) -> void:
 	_engine_main_sound = sound
+	_engine_main_gain_db = gain_db
 	var player: AudioStreamPlayer = _engine_players.get(ENGINE_MAIN) as AudioStreamPlayer
 	if player == null:
 		return
@@ -330,7 +333,7 @@ func _update_engine(delta: float) -> void:
 		match layer:
 			ENGINE_MAIN:
 				# Gaz verilmezken belirgin biçimde kısık, gazla yükselir (gaza bağlı hissi için aralık geniş)
-				target_db = lerpf(-17.0, -2.0, _engine_gas)
+				target_db = lerpf(-17.0, -2.0, _engine_gas) + _engine_main_gain_db
 			ENGINE_IDLE:
 				# Gaz verilmiyor ve yavaşsa rölanti duyulur, hızlanınca kısılır
 				var fade: float = clampf(_engine_gas * 2.5 + _engine_speed * 0.5, 0.0, 1.0)

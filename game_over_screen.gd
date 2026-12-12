@@ -77,13 +77,13 @@ func _build_ui() -> void:
 	box.add_child(_double_button)
 
 	var button: Button = Button.new()
-	button.text = Loc.t("Yeniden Başla (R)")
+	button.text = Loc.t("Yeniden Başla (R)") if _show_key_hints() else Loc.t("Yeniden Başla")
 	button.custom_minimum_size = Vector2(260.0, 50.0)
 	button.pressed.connect(_restart)
 	box.add_child(button)
 
 	var garage_button: Button = Button.new()
-	garage_button.text = Loc.t("Garaj (G)")
+	garage_button.text = Loc.t("Garaj (G)") if _show_key_hints() else Loc.t("Garaj")
 	garage_button.custom_minimum_size = Vector2(260.0, 50.0)
 	garage_button.pressed.connect(_to_garage)
 	box.add_child(garage_button)
@@ -149,3 +149,8 @@ func _restart() -> void:
 
 func _to_garage() -> void:
 	get_tree().change_scene_to_file("res://garage.tscn")
+
+
+## Klavye kısayolu ipuçları (R, G) sadece bilgisayarda görünür; dokunmatik cihazda gizlenir
+func _show_key_hints() -> bool:
+	return not DisplayServer.is_touchscreen_available()

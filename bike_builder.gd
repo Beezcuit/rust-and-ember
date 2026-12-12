@@ -43,7 +43,7 @@ func _apply(d: BikeData) -> void:
 	_setup_wheel_node(chassis.front_wheel, chassis.front_joint, w["front_pos"] as Vector2, float(w["front_r"]), d.wheel_style, d.wheel_texture)
 
 	# Bu motora özgü egzoz sesi
-	AudioManager.set_engine_sound(d.engine_sound)
+	AudioManager.set_engine_sound(d.engine_sound, d.engine_gain_db)
 
 	# Süspansiyon (tekerlek konumları verildikten sonra kurulur)
 	if d.suspension_enabled:
@@ -88,6 +88,8 @@ func _apply(d: BikeData) -> void:
 		body_visual.exhaust_tex_crop_right = d.exhaust_tex_crop_right
 		body_visual.exhaust_cover_region = d.exhaust_cover_region
 		body_visual.body_mid = (d.rear_wheel_pos + d.front_wheel_pos) * 0.5
+		# Seçili sürücü kostümü ilk kareden itibaren görünsün (ilk _process'i beklemeden uygula)
+		body_visual._apply_skin()
 		body_visual.queue_redraw()
 
 	# Egzoz alevi

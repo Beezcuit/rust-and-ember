@@ -26,8 +26,8 @@ static func get_all() -> Array[BikeData]:
 	cross.wheel_mass = 1.4
 	cross.wheel_friction = 1.9
 	cross.chassis_mass = 4.5
-	cross.engine_torque = 80000.0
-	cross.max_wheel_speed = 40.0
+	cross.engine_torque = 110000.0
+	cross.max_wheel_speed = 42.0
 	cross.air_torque = 70000.0
 	cross.max_fuel = 85.0
 	cross.body_texture = load("res://cross.png") as Texture2D
@@ -61,6 +61,7 @@ static func get_all() -> Array[BikeData]:
 	hell.display_name = "Hell-Cycle"
 	hell.description = "Dengeli ve çevik. Her yolda iş görür."
 	hell.price = 300
+	hell.engine_torque = 125000.0
 	hell.model = BikeBodyVisual.Model.HELL_CYCLE
 	hell.body_texture = load("res://hell_cycle.png") as Texture2D
 	hell.rear_radius = 20.0
@@ -89,6 +90,7 @@ static func get_all() -> Array[BikeData]:
 	var bone: BikeData = BikeData.new()
 	bone.id = &"bone_chopper"
 	bone.engine_sound = &"exhaust_bone_chopper"
+	bone.engine_gain_db = 7.0   # kulağa kısık geliyordu
 	bone.suspension_sag = 7
 	bone.suspension_travel = 18
 	bone.suspension_damping = 0.35
@@ -103,8 +105,8 @@ static func get_all() -> Array[BikeData]:
 	bone.wheel_mass = 1.2
 	bone.wheel_friction = 1.7
 	bone.chassis_mass = 4.0
-	bone.engine_torque = 90000.0
-	bone.max_wheel_speed = 40.0
+	bone.engine_torque = 105000.0
+	bone.max_wheel_speed = 42.0
 	bone.air_torque = 100000.0
 	bone.max_fuel = 110.0
 	bone.body_texture = load("res://bone_chopper.png") as Texture2D
@@ -155,9 +157,9 @@ static func get_all() -> Array[BikeData]:
 	rig.wheel_mass = 2.5
 	rig.wheel_friction = 2.4
 	rig.chassis_mass = 8.0
-	rig.engine_torque = 150000.0
-	rig.max_wheel_speed = 36.0
-	rig.air_torque = 55000.0
+	rig.engine_torque = 195000.0
+	rig.max_wheel_speed = 40.0
+	rig.air_torque = 100000.0
 	rig.max_fuel = 90.0
 	rig.body_texture = load("res://war_rig.png") as Texture2D
 	rig.exhaust_texture = load("res://exhaust_rig.png") as Texture2D
@@ -253,9 +255,9 @@ static func get_all() -> Array[BikeData]:
 	skull.wheel_mass = 1.9
 	skull.wheel_friction = 2.1
 	skull.chassis_mass = 6.5
-	skull.engine_torque = 135000.0
-	skull.max_wheel_speed = 38.0
-	skull.air_torque = 60000.0
+	skull.engine_torque = 160000.0
+	skull.max_wheel_speed = 41.0
+	skull.air_torque = 90000.0
 	skull.max_fuel = 100.0
 	skull.body_texture = load("res://skull_reaper.png") as Texture2D
 	skull.exhaust_points = PackedVector2Array([Vector2(-51.3, -13.1)])
@@ -298,7 +300,7 @@ static func get_all() -> Array[BikeData]:
 	ash.wheel_mass = 1.5
 	ash.wheel_friction = 2.0
 	ash.chassis_mass = 5.0
-	ash.engine_torque = 100000.0
+	ash.engine_torque = 125000.0
 	ash.max_wheel_speed = 42.0
 	ash.air_torque = 80000.0
 	ash.max_fuel = 95.0
@@ -343,9 +345,9 @@ static func get_all() -> Array[BikeData]:
 	frost.wheel_mass = 2.0
 	frost.wheel_friction = 2.6
 	frost.chassis_mass = 6.0
-	frost.engine_torque = 130000.0
-	frost.max_wheel_speed = 40.0
-	frost.air_torque = 65000.0
+	frost.engine_torque = 165000.0
+	frost.max_wheel_speed = 43.0
+	frost.air_torque = 90000.0
 	frost.max_fuel = 105.0
 	frost.body_texture = load("res://frost_rider.png") as Texture2D
 	frost.exhaust_points = PackedVector2Array([Vector2(-46.0, -22.2)])

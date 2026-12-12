@@ -153,6 +153,7 @@
 				-5.5,
 				3.5
 			],
+			"body_size": 1.03,
 			"fist_tilt": -6.5,
 			"head_offset": [
 				3.0,
@@ -229,12 +230,13 @@
 				1.5,
 				-2.0
 			],
-			"arm_scale": 0.84,
+			"arm_scale": 0.9,
 			"body_offset": [
 				2.0,
 				0.0
 			],
 			"body_rot": 0.0,
+			"body_size": 1.05,
 			"fist_tilt": -3.5,
 			"head_offset": [
 				2.5,
@@ -359,19 +361,26 @@
 			]
 		},
 		"bike": {
-			"body_scale": 1.11
+			"body_scale": 1.11,
+			"front_r": 20.0,
+			"front_x": 50.0,
+			"front_y": 17.3,
+			"rear_r": 20.0,
+			"rear_x": -49.3,
+			"rear_y": 17.8
 		},
 		"gladiator": {
-			"arm_angle": 0.5,
+			"arm_angle": -4.0,
 			"arm_offset": [
 				1.0,
 				-4.0
 			],
+			"arm_scale": 0.94,
 			"body_offset": [
 				5.0,
 				-2.5
 			],
-			"body_rot": -10.5,
+			"body_rot": -5.5,
 			"head_offset": [
 				-6.0,
 				-2.0
@@ -380,7 +389,7 @@
 			"head_tilt": -1.0,
 			"neck_head": 1.0,
 			"shoulder_offset": [
-				0.0,
+				1.0,
 				-1.0
 			]
 		},
@@ -571,7 +580,7 @@
 	},
 	"war_rig": {
 		"apprentice": {
-			"arm_angle": -12.5,
+			"arm_angle": -15.5,
 			"arm_offset": [
 				-4.5,
 				3.5
@@ -583,7 +592,7 @@
 			"head_tilt": -4.0,
 			"neck_head": 2.0,
 			"shoulder_offset": [
-				8.0,
+				7.0,
 				0.5
 			]
 		},

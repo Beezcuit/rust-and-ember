@@ -15,6 +15,12 @@ const STARTER_BIKE: String = "cross"
 const MAX_SAVED_LEVEL: int = 10
 const STARTER_MAP: String = "hell"
 const STARTER_RIDER: String = "apprentice"
+## EKRAN GÖRÜNTÜSÜ/TEST: true iken tüm sürücüler açık, tüm modifiyeler MAX görünür (kayda yazılmaz).
+## YAYINDAN ÖNCE MUTLAKA false YAPIN (garage.gd içindeki iki bayrakla birlikte).
+const UNLOCK_ALL_FOR_TESTING: bool = true
+const TEST_UPGRADE_LEVEL: int = 5
+## EKRAN VİDEOSU: true iken oyun penceresinde fare imleci gizlenir. YAYINDAN ÖNCE false YAPIN.
+const HIDE_CURSOR_FOR_RECORDING: bool = false
 
 var total_coins: int = 0
 var owned_bikes: Array[String] = [STARTER_BIKE]
@@ -31,6 +37,8 @@ var selected_rider: String = STARTER_RIDER
 
 
 func _ready() -> void:
+	if HIDE_CURSOR_FOR_RECORDING:
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	load_game()
 
 
@@ -84,6 +92,8 @@ func get_levels(bike_id: String) -> Dictionary:
 
 
 func get_upgrade_level(bike_id: String, part: String) -> int:
+	if UNLOCK_ALL_FOR_TESTING:
+		return TEST_UPGRADE_LEVEL
 	return int(get_levels(bike_id).get(part, 0))
 
 
@@ -142,6 +152,8 @@ func select_map(map_id: String) -> void:
 
 
 func is_rider_owned(rider_id: String) -> bool:
+	if UNLOCK_ALL_FOR_TESTING:
+		return true
 	return owned_riders.has(rider_id)
 
 
@@ -244,7 +256,7 @@ func load_game() -> void:
 	if not owned_riders.has(STARTER_RIDER):
 		owned_riders.append(STARTER_RIDER)
 	selected_rider = String(dict.get("selected_rider", STARTER_RIDER))
-	if not owned_riders.has(selected_rider):
+	if not owned_riders.has(selected_rider) and not UNLOCK_ALL_FOR_TESTING:
 		selected_rider = STARTER_RIDER
 
 	# Eski kayıtlarda modifiye bilgisi yok: tüm parçalar 0. seviyeden başlar.

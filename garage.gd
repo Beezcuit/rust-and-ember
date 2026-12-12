@@ -40,6 +40,21 @@ var _left_extent_local: float = -70.0
 var _preview_tween: Tween
 var _status_tween: Tween
 
+# Parmakla (ya da fareyle) kaydırarak motor değiştirme
+const SWIPE_START_PX: float = 14.0
+const SWIPE_COMMIT_FRACTION: float = 0.16
+const SWIPE_FLICK_SPEED: float = 650.0
+var _swipe_pressed: bool = false
+var _swipe_dragging: bool = false
+var _swipe_busy: bool = false
+var _swipe_start: Vector2 = Vector2.ZERO
+var _swipe_base_x: float = 0.0
+var _swipe_dx: float = 0.0
+var _swipe_vel: float = 0.0
+var _swipe_prev_x: float = 0.0
+var _swipe_prev_ms: int = 0
+var _swipe_tween: Tween
+
 var _coins_label: Label
 var _rider_panel: RiderPanel
 var _fit_panel: RiderFitPanel
@@ -112,6 +127,91 @@ func _unhandled_input(event: InputEvent) -> void:
 			_step_map(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_on_action_pressed()
+
+
+## Kaydırma: motor parmağı takip eder, bırakınca eşiği geçtiyse yavaşça dışarı kayar, yenisi karşı taraftan yumuşakça gelir
+func _input(event: InputEvent) -> void:
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed:
+			if _swipe_busy or not _swipe_area_ok(mb.position):
+				return
+			_swipe_pressed = true
+			_swipe_dragging = false
+			_swipe_start = mb.position
+			_swipe_dx = 0.0
+			_swipe_vel = 0.0
+			_swipe_prev_x = mb.position.x
+			_swipe_prev_ms = Time.get_ticks_msec()
+		else:
+			var was_dragging: bool = _swipe_dragging
+			_swipe_pressed = false
+			_swipe_dragging = false
+			if was_dragging:
+				get_viewport().set_input_as_handled()
+				_swipe_release()
+		return
+	var mm: InputEventMouseMotion = event as InputEventMouseMotion
+	if mm == null or not _swipe_pressed:
+		return
+	var dx: float = mm.position.x - _swipe_start.x
+	if not _swipe_dragging:
+		if absf(dx) < SWIPE_START_PX or absf(dx) < absf(mm.position.y - _swipe_start.y):
+			return
+		_swipe_dragging = true
+		if _swipe_tween != null:
+			_swipe_tween.kill()
+		if _preview_tween != null:
+			_preview_tween.kill()
+		_swipe_base_x = _preview.position.x
+	get_viewport().set_input_as_handled()
+	var now: int = Time.get_ticks_msec()
+	if now > _swipe_prev_ms:
+		_swipe_vel = lerpf(_swipe_vel, (mm.position.x - _swipe_prev_x) / float(now - _swipe_prev_ms) * 1000.0, 0.5)
+		_swipe_prev_x = mm.position.x
+		_swipe_prev_ms = now
+	_swipe_dx = dx
+	_preview.position.x = _swipe_base_x + dx * 0.9
+	_preview.modulate.a = lerpf(1.0, 0.3, clampf(absf(dx) / (size.x * 0.5), 0.0, 1.0))
+
+
+## Kaydırma sadece motor bölgesinde başlar (açık sol panelin sağında, üst/alt arayüz dışında)
+func _swipe_area_ok(pos: Vector2) -> bool:
+	if pos.x <= _left_panel_right():
+		return false
+	return pos.y > size.y * 0.18 and pos.y < size.y * 0.82
+
+
+func _swipe_release() -> void:
+	var commit: bool = absf(_swipe_dx) > size.x * SWIPE_COMMIT_FRACTION or (absf(_swipe_vel) > SWIPE_FLICK_SPEED and absf(_swipe_dx) > 24.0)
+	if _swipe_tween != null:
+		_swipe_tween.kill()
+	if not commit:
+		_swipe_tween = create_tween().set_parallel(true)
+		_swipe_tween.tween_property(_preview, "position:x", _swipe_base_x, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_swipe_tween.tween_property(_preview, "modulate:a", 1.0, 0.28)
+		return
+	var sign_x: float = -1.0 if _swipe_dx < 0.0 else 1.0
+	_swipe_busy = true
+	_swipe_tween = create_tween().set_parallel(true)
+	_swipe_tween.tween_property(_preview, "position:x", _swipe_base_x + sign_x * size.x * 0.55, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_swipe_tween.tween_property(_preview, "modulate:a", 0.0, 0.24)
+	_swipe_tween.chain().tween_callback(_swipe_swap.bind(sign_x))
+
+
+func _swipe_swap(sign_x: float) -> void:
+	# Sola kaydırınca (sign_x < 0) sonraki motor, sağa kaydırınca öncekisi gelir
+	AudioManager.play_sfx(&"click")
+	_index = posmod(_index - int(sign_x), _bikes.size())
+	_show_bike(false)
+	_backdrop.burst_platform_sparks()
+	var base_x: float = _preview.position.x
+	_preview.position.x = base_x - sign_x * size.x * 0.45
+	_preview.modulate.a = 0.0
+	_swipe_tween = create_tween().set_parallel(true)
+	_swipe_tween.tween_property(_preview, "position:x", base_x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_swipe_tween.tween_property(_preview, "modulate:a", 1.0, 0.4)
+	_swipe_tween.chain().tween_callback(func() -> void: _swipe_busy = false)
 
 
 # ---------------------------------------------------------------- Kurulum

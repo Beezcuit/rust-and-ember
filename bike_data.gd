@@ -78,6 +78,8 @@ extends Resource
 @export_group("Ses")
 ## Motorun ana egzoz sesi (res://audio/sfx/ içindeki dosya adı, uzantısız)
 @export var engine_sound: StringName = &"engine_loop"
+## Ana egzoz sesine eklenen ses kazancı (dB). Sesi kısık kalan motorlarda artırılır
+@export var engine_gain_db: float = 0.0
 
 @export_group("Egzoz")
 ## Alevin çıktığı noktalar (Chassis koordinatları)

@@ -139,6 +139,7 @@ static func clear_wheels(bike_id: StringName) -> void:
 		if e is Dictionary:
 			for k: String in WHEEL_KEYS:
 				(e as Dictionary).erase(k)
+	_auto_save()
 
 
 ## Motor görselinin kaydırması (sürücü sabit kalır): "bike" kaydında body_x, body_y
@@ -160,6 +161,7 @@ static func set_value(bike_id: StringName, fit_key: StringName, key: String, val
 		e[key] = [snappedf((value as Vector2).x, 0.01), snappedf((value as Vector2).y, 0.01)]
 	else:
 		e[key] = snappedf(float(value), 0.01)
+	_auto_save()
 
 
 ## Bu ikilinin kaydını siler (varsayılana döner)
@@ -168,6 +170,7 @@ static func reset(bike_id: StringName, fit_key: StringName) -> void:
 	var b: Variant = _data.get(String(bike_id), null)
 	if b is Dictionary:
 		(b as Dictionary).erase(String(fit_key))
+	_auto_save()
 
 
 ## Sadece editörden çalışırken (res:// yazılabilir) kaydeder
@@ -180,3 +183,9 @@ static func save() -> bool:
 	f.store_string(JSON.stringify(_data, "\t", true))
 	f.close()
 	return true
+
+
+## Editörden çalışırken her değişiklik hemen rider_fit.json'a yazılır (Kaydet'e basmayı unutunca ayar oyuna geçmeden kaybolmasın)
+static func _auto_save() -> void:
+	if OS.has_feature("editor"):
+		save()

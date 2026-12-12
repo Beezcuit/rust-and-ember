@@ -37,6 +37,9 @@ func _process(delta: float) -> void:
 		return
 	if _chassis.global_position.x >= finish_x:
 		_triggered = true
+		var bike: Motorcycle = _chassis as Motorcycle
+		if bike != null:
+			bike.finish_braking = true
 		_stats.reach_finish(bonus_coins)
 
 

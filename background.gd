@@ -59,13 +59,13 @@ class Titan:
 @export var titan_eye_uv: Vector2 = Vector2(0.0784, 0.2566)
 @export var titan_height_ratio: float = 0.58   ## lider titanın ekran yüksekliğine oranı
 @export var titan_feet_ratio: float = 0.70     ## ayakların dikey konumu (ön dağın arkasında kalır)
-@export var herd_size_min: int = 3
-@export var herd_size_max: int = 5
-@export var titan_speed_min: float = 18.0
-@export var titan_speed_max: float = 30.0
+@export var herd_size_min: int = 4
+@export var herd_size_max: int = 6
+@export var titan_speed_min: float = 22.0
+@export var titan_speed_max: float = 34.0
 @export var titan_first_delay: float = 3.0
-@export var titan_cooldown_min: float = 6.0
-@export var titan_cooldown_max: float = 16.0
+@export var titan_cooldown_min: float = 2.0
+@export var titan_cooldown_max: float = 7.0
 @export var titan_parallax: float = 0.03
 @export var titan_opacity: float = 0.2
 
@@ -129,6 +129,9 @@ var _time: float = 0.0
 var _herd: Array[Titan] = []
 var _herd_dir: float = -1.0
 var _herd_cooldown: float = 3.0
+## İlk sürü ekrana kaç saniyede girsin (kenarın hemen dışında doğar, birkaç saniyede görünür olur)
+const FIRST_HERD_ENTER_SECONDS: float = 3.5
+var _first_herd_done: bool = false
 
 
 
@@ -146,7 +149,7 @@ func _ready() -> void:
 		titan_sheet = load("res://titan_walk.png") as Texture2D
 	if titan_sheet == null:
 		push_warning("HellBackground: res://titan_walk.png bulunamadı, titanlar çizilmeyecek.")
-	_herd_cooldown = titan_first_delay
+	_herd_cooldown = 0.0
 	_ship_cooldown = ship_first_delay
 	_ship_tex = ship_textures.duplicate()
 	if _ship_tex.is_empty():
@@ -395,13 +398,19 @@ func _spawn_herd() -> void:
 
 		var half_w: float = _frame_size().x * _draw_scale(t) * 0.5
 		var cam_shift: float = _cam_x() * _parallax_of(t)
+		# İlk sürü: lider kenardan sadece birkaç saniyelik yürüyüş mesafesi uzakta başlar
+		var edge_gap: float = 60.0
+		if not _first_herd_done:
+			edge_gap = herd_speed * FIRST_HERD_ENTER_SECONDS
 		if _herd_dir < 0.0:
-			t.x = _canvas.size.x + half_w + 60.0 + cam_shift + behind
+			t.x = _canvas.size.x + half_w + edge_gap + cam_shift + behind
 		else:
-			t.x = -half_w - 60.0 + cam_shift - behind
+			t.x = -half_w - edge_gap + cam_shift - behind
 		_herd.append(t)
 
 		behind += _rng.randf_range(140.0, 300.0) * (0.6 + 0.4 * t.size_k)
+
+	_first_herd_done = true
 
 
 func _draw_herd(size: Vector2) -> void:

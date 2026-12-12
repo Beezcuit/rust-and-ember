@@ -103,6 +103,8 @@ static func get_all() -> Array[MapData]:
 	ice.ground_friction = 1.4
 	ice.hill_scale = 0.6
 	ice.downhill_slope = 0.18
+	ice.jump_min_runway = 250.0   # dar aralıklara da rampa sığsın (buzulda daha çok rampa)
+	ice.jump_min_land = 340.0
 	ice.surface_color = Color(0.82, 0.95, 1.0)
 	ice.fill_color = Color(0.1, 0.22, 0.38)
 	ice.crack_glow_color = Color(0.3, 0.9, 1.0, 0.16)
